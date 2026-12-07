@@ -23,6 +23,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
+// ЭКРАН ВХОДА
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
   @override
@@ -32,7 +33,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  int _roleMode = 0;
+  int _roleMode = 0; // 0-Курьер, 1-Директор, 2-Владелец
 
   void _login() {
     if (_roleMode == 0) {
@@ -114,6 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
+// ЭКРАН ДИРЕКТОРА
 class DirectorScreen extends StatelessWidget {
   const DirectorScreen({Key? key}) : super(key: key);
   @override
@@ -132,6 +134,7 @@ class DirectorScreen extends StatelessWidget {
   }
 }
 
+// ЭКРАН ВЛАДЕЛЬЦА (ТЕБЯ)
 class OwnerScreen extends StatefulWidget {
   const OwnerScreen({Key? key}) : super(key: key);
   @override
@@ -168,6 +171,7 @@ class _OwnerScreenState extends State<OwnerScreen> {
   }
 }
 
+// ОСНОВНОЙ ЭКРАН КУРЬЕРА
 class MainScreen extends StatefulWidget {
   const MainScreen({Key? key}) : super(key: key);
   @override
@@ -191,11 +195,17 @@ class _MainScreenState extends State<MainScreen> {
   double _heading = 0.0; 
   bool _isRecalculating = false;
   bool _isPickingOnMap = false;
+  
   final MapController _mapController = MapController();
   StreamSubscription<Position>? _positionStreamSubscription;
   static const platform = MethodChannel('com.example.food_express_route/file');
+  
   final String _mapboxToken = 'pk.eyJ1IjoicmFpbDc3NyIsImEiOiJjbXc0eTdvY3owMmwxMnlxd3NqdDNqYXFhIn0.QSlooIUtFVn94FW-odWkZQ';
   final String _ufaCenter = '55.9721,54.7388';
+
+  // НАСТРОЙКИ РЕНТАБЕЛЬНОСТИ
+  final double _costPerKm = 10.0; 
+  final double _profitPerSandwich = 50.0; 
 
   @override
   void initState() {
@@ -240,6 +250,20 @@ class _MainScreenState extends State<MainScreen> {
         }
       }
     });
+  }
+
+  void _checkProfitability(LatLng targetPoint, int sandwichCount) {
+    if (_currentPosition == null) return;
+    final distanceMeters = Geolocator.distanceBetween(_currentPosition!.latitude, _currentPosition!.longitude, targetPoint.latitude, targetPoint.longitude);
+    final distanceKm = distanceMeters / 1000;
+    final travelCost = distanceKm * _costPerKm;
+    final potentialProfit = sandwichCount * _profitPerSandwich;
+
+    if (travelCost > potentialProfit && sandwichCount > 0) {
+      setState(() { _resultText = '⚠️ ВНИМАНИЕ: Ехать невыгодно!'; });
+    } else {
+      setState(() { _resultText = 'Едем к точке ${_currentTargetIndex + 1}'; });
+    }
   }
 
   void _updateTurnHint() {
@@ -299,6 +323,10 @@ class _MainScreenState extends State<MainScreen> {
     final target = _allMarkers[_currentTargetIndex];
     final start = _currentPosition!;
     setState(() { _resultText = 'Строим маршрут...'; _distanceToNextTurn = ''; });
+    
+    Map<String, dynamic> currentInfo = _currentTargetIndex < _pointsInfo.length ? _pointsInfo[_currentTargetIndex] : {'isExchange': false, 'count': 0};
+    _checkProfitability(target, currentInfo['count']);
+
     final url = 'https://api.mapbox.com/directions/v5/mapbox/driving/${start.longitude},${start.latitude};${target.longitude},${target.latitude}?geometries=geojson&access_token=$_mapboxToken';
     try {
       final response = await http.get(Uri.parse(url));
@@ -309,7 +337,7 @@ class _MainScreenState extends State<MainScreen> {
           final geometry = route['geometry']['coordinates'] as List;
           List<LatLng> roadPoints = geometry.map((c) => LatLng(c[1], c[0])).toList();
           _totalDistanceKm += route['distance'] / 1000;
-          setState(() { _routePoints = roadPoints; _resultText = 'Едем к точке ${_currentTargetIndex + 1}'; _timeToTarget = '${(route['duration'] / 60).round()} мин'; });
+          setState(() { _routePoints = roadPoints; _timeToTarget = '${(route['duration'] / 60).round()} мин'; });
           _mapController.fitCamera(CameraFit.bounds(bounds: LatLngBounds.fromPoints([start, target]), padding: const EdgeInsets.all(50)));
           return;
         }
