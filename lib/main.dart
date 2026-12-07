@@ -23,7 +23,6 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// ЭКРАН ВХОДА
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
   @override
@@ -33,7 +32,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  int _roleMode = 0; // 0-Курьер, 1-Директор, 2-Владелец
+  int _roleMode = 0;
 
   void _login() {
     if (_roleMode == 0) {
@@ -69,6 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const Icon(Icons.fastfood, size: 80, color: Color(0xFFE53935)),
               const SizedBox(height: 20),
               const Text('FOOD EXPRESS', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFFE53935))),
+              const Text('v2.0', style: TextStyle(fontSize: 16, color: Colors.grey)), // <--- ДОБАВИЛИ ВЕРСИЮ
               const SizedBox(height: 30),
               DropdownButton<int>(
                 value: _roleMode,
@@ -115,7 +115,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-// ЭКРАН ДИРЕКТОРА
 class DirectorScreen extends StatelessWidget {
   const DirectorScreen({Key? key}) : super(key: key);
   @override
@@ -134,7 +133,6 @@ class DirectorScreen extends StatelessWidget {
   }
 }
 
-// ЭКРАН ВЛАДЕЛЬЦА (ТЕБЯ)
 class OwnerScreen extends StatefulWidget {
   const OwnerScreen({Key? key}) : super(key: key);
   @override
@@ -171,7 +169,6 @@ class _OwnerScreenState extends State<OwnerScreen> {
   }
 }
 
-// ОСНОВНОЙ ЭКРАН КУРЬЕРА
 class MainScreen extends StatefulWidget {
   const MainScreen({Key? key}) : super(key: key);
   @override
@@ -203,7 +200,6 @@ class _MainScreenState extends State<MainScreen> {
   final String _mapboxToken = 'pk.eyJ1IjoicmFpbDc3NyIsImEiOiJjbXc0eTdvY3owMmwxMnlxd3NqdDNqYXFhIn0.QSlooIUtFVn94FW-odWkZQ';
   final String _ufaCenter = '55.9721,54.7388';
 
-  // НАСТРОЙКИ РЕНТАБЕЛЬНОСТИ
   final double _costPerKm = 10.0; 
   final double _profitPerSandwich = 50.0; 
 
